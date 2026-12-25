@@ -4,6 +4,7 @@ import { useState, useCallback } from "react"
 import { Bookmark, Copy, Share2, Check, ImageDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useBookmarks } from "@/hooks/useBookmarks"
+import { siteConfig } from "@/config/site"
 import type { Ayah, Surah } from "@/types"
 
 interface AyahActionsProps {
@@ -116,7 +117,13 @@ export function AyahActions({ ayah, surah }: AyahActionsProps) {
   }, [ayah, surah])
 
   const handleShare = useCallback(async () => {
-    const text = `${ayah.arabic}\n\n${ayah.translations.en}\n\n— ${surah.name} ${ayah.ayahNumber}\n\nhttps://noor-quran.vercel.app/quran/${surah.number}#ayah-${ayah.number}`
+    // Build from the reader's own origin so shares point at whatever domain
+    // the site is actually served from (GitHub Pages subpath, custom domain,
+    // localhost), instead of a URL baked in at build time.
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ""
+    const origin =
+      typeof window !== "undefined" ? `${window.location.origin}${basePath}` : siteConfig.url
+    const text = `${ayah.arabic}\n\n${ayah.translations.en}\n\n— ${surah.name} ${ayah.ayahNumber}\n\n${origin}/quran/${surah.number}/#ayah-${ayah.number}`
     try {
       if (navigator.share) {
         await navigator.share({ title: surah.name, text })

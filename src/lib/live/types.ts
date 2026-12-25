@@ -22,7 +22,10 @@ export interface LiveSurahRow {
 
 /** Full aggregate returned by GET /stats on the presence Worker. */
 export interface LiveStats {
+  /** Distinct people present; one browser counts once, however many tabs. */
   total: number
+  /** Raw present tabs behind `total`. Older Workers omit it. */
+  tabs?: number
   pages: LivePageRow[]
   surahs: LiveSurahRow[]
   visits: number

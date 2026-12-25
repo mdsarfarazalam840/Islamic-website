@@ -1,10 +1,13 @@
 import Link from "next/link"
-import { BookOpen, MessageSquareText, Video, Search, ArrowRight, Library, BookMarked, CircleDot, Heart } from "lucide-react"
+import { BookOpen, MessageSquareText, Video, Search, ArrowRight, Library, BookMarked, CircleDot, Heart, Puzzle } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { DynamicHero } from "@/components/three/DynamicHero"
 import { getAllSurahs } from "@/lib/quran/surahs"
 import { AyahOfTheDay } from "@/components/home/AyahOfTheDay"
 import { LiveActivity } from "@/components/home/LiveActivity"
+import { HijriCard } from "@/components/prayer/HijriCard"
+import { AyahPuzzle } from "@/components/puzzle/AyahPuzzle"
+import { getPuzzlePool } from "@/lib/puzzlePool"
 import { ContinueSection } from "@/components/saved/ContinueSection"
 import { DUA_ENTRIES } from "@/lib/duas"
 
@@ -50,6 +53,14 @@ const quickLinks = [
     stats: "9 Dhikr · Tasbih of Fatimah",
   },
   {
+    title: "Ayah Puzzle",
+    description: "Rebuild today's ayah from shuffled words and share your result",
+    icon: Puzzle,
+    href: "/puzzle",
+    gradient: "from-gold-dim/20 to-gold-dim/5",
+    stats: "New ayah every day",
+  },
+  {
     title: "Duas & Adhkar",
     description: "Keep daily supplications close with Arabic, meanings, references, and audio",
     icon: Heart,
@@ -67,8 +78,13 @@ const quickLinks = [
   },
 ]
 
+// Build-time day index for the puzzle widget's first paint; the client
+// component recomputes the visitor's own local day after hydration.
+const BUILD_DAY = Math.floor(Date.now() / 86_400_000)
+
 export default function HomePage() {
   const surahs = getAllSurahs()
+  const puzzlePool = getPuzzlePool()
   const meccanCount = surahs.filter((s) => s.revelationType === "meccan").length
   const medinanCount = surahs.filter((s) => s.revelationType === "medinan").length
 
@@ -226,6 +242,22 @@ export default function HomePage() {
       {/* Ayah of the Day */}
       <section className="mx-auto max-w-3xl w-full px-4 sm:px-6">
         <AyahOfTheDay />
+      </section>
+
+      {/* Sacred Margin */}
+      <div className="sacred-margin" />
+
+      {/* Ayah puzzle of the day */}
+      <section className="mx-auto max-w-3xl w-full px-4 sm:px-6">
+        <AyahPuzzle pool={puzzlePool} serverDay={BUILD_DAY} />
+      </section>
+
+      {/* Sacred Margin */}
+      <div className="sacred-margin" />
+
+      {/* Hijri date + key dates */}
+      <section className="mx-auto max-w-3xl w-full px-4 sm:px-6">
+        <HijriCard />
       </section>
 
       {/* Sacred Margin */}

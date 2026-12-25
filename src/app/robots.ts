@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { siteConfig } from "@/config/site"
 
 export const dynamic = "force-static"
 
@@ -9,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/api/", "/_next/"],
     },
-    sitemap: "https://quran-website.pages.dev/sitemap.xml",
+    sitemap: `${siteConfig.url}/sitemap.xml`,
   }
 }

@@ -24,11 +24,18 @@ Client messages are small JSON frames:
 
 ```json
 { "t": "ping" }
-{ "t": "track", "u": "/quran/2/", "z": "quran", "s": 2, "n": "Al-Baqarah", "p": false, "r": null }
+{ "t": "track", "u": "/quran/2/", "z": "quran", "s": 2, "n": "Al-Baqarah", "p": false, "r": null, "v": true }
 ```
 
 `ping` only refreshes the socket's liveness timestamp. `track` updates the
-page/reading state and triggers a broadcast (coalesced to at most one per 800ms).
+page/reading state (`v` is tab visibility) and triggers a broadcast (coalesced
+to at most one per 800ms).
+
+The reader socket is opened as `/ws?p=/quran/2/&c=<browser-id>`. The `c` value
+is a random id kept in localStorage, shared by every tab of one browser: the
+aggregate dedupes on it, so the headline number is people, not tabs. A tab is
+counted only while it is visible, or while it is playing audio in the
+background; hidden silent tabs are not "here".
 
 Server snapshots:
 
@@ -36,6 +43,7 @@ Server snapshots:
 {
   "type": "snapshot",
   "total": 12,
+  "tabs": 15,
   "surahs": [{ "surah": 2, "name": "Al-Baqarah", "readers": 3, "listeners": 1 }],
   "activity": [{ "id": "…", "surah": 2, "name": "Al-Baqarah", "reciter": null, "listening": false, "section": "quran" }],
   "visits": 12345,
@@ -44,6 +52,7 @@ Server snapshots:
 }
 ```
 
+`total` is distinct people; `tabs` is the raw present-tab count behind it.
 `/stats` returns the same object plus `pages: [{ path, readers, name }]`.
 Dashboard connections (`/ws?m=stats`) receive the page list too.
 
