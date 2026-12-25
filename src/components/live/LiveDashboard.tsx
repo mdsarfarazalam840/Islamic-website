@@ -9,10 +9,6 @@ import { cn } from "@/lib/utils"
 
 const numbers = new Intl.NumberFormat("en-US")
 
-function readersLabel(count: number): string {
-  return count === 1 ? "reader" : "readers"
-}
-
 /** Surah pages carry a name; every other path is shown as-is. */
 function pageTitle(row: LivePageRow): string {
   if (row.name) return row.name
@@ -90,7 +86,7 @@ export function LiveDashboard({ className }: { className?: string }) {
                 {stats ? numbers.format(total) : "—"}
               </span>
               <span className="text-sm text-muted-foreground">
-                {stats ? readersLabel(total) : "connecting"}
+                {stats ? (total === 1 ? "person" : "people") : "connecting"}
               </span>
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -136,6 +132,9 @@ export function LiveDashboard({ className }: { className?: string }) {
               second: "2-digit",
             })}{" "}
             · refreshes every 4s
+            {typeof stats.tabs === "number" && stats.tabs > stats.total
+              ? ` · ${stats.tabs} open tabs from ${stats.total} ${stats.total === 1 ? "person" : "people"}`
+              : ""}
           </p>
         )}
       </section>

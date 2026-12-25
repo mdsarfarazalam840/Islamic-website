@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer"
 import { MobileNav } from "@/components/layout/MobileNav"
 import { Providers } from "@/components/providers"
 import { serializeJsonLd } from "@/lib/utils/seo"
+import { siteConfig } from "@/config/site"
 import "./globals.css"
 
 const inter = Inter({
@@ -24,10 +25,25 @@ const notoNaskhArabic = Noto_Naskh_Arabic({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: "Noor — Quran & Hadith",
   description:
     "Read the Holy Quran with translations in English, Hindi, and Urdu. Explore authentic Hadith collections and Islamic video library.",
   icons: { icon: "/images/icons/favicon.svg" },
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title: siteConfig.title,
+    description: siteConfig.description,
+    url: siteConfig.url,
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: "Noor — Quran & Hadith" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [siteConfig.ogImage],
+  },
 }
 
 export default function RootLayout({
@@ -39,14 +55,14 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Noor — Quran & Hadith",
-    url: "https://quran-website.pages.dev",
+    url: siteConfig.url,
     description:
       "Read the Holy Quran with translations in English, Hindi, and Urdu. Explore authentic Hadith collections and Islamic video library.",
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: "https://quran-website.pages.dev/search?q={search_term_string}",
+        urlTemplate: `${siteConfig.url}/search?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
@@ -60,7 +76,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <head>
-        <link rel="manifest" href={process.env.NEXT_PUBLIC_BASE_PATH + '/manifest.json'} />
+        <link rel="manifest" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + '/manifest.json'} />
         <meta name="theme-color" content="#0a1628" media="(prefers-color-scheme: dark)" />
         <meta name="theme-color" content="#f0ede5" media="(prefers-color-scheme: light)" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

@@ -10,6 +10,7 @@ import {
   useState,
 } from "react"
 import { usePathname } from "next/navigation"
+import { getClientId } from "@/lib/api/client"
 
 /**
  * Live presence now runs on a Cloudflare Durable Object (see `workers/live`)
@@ -73,6 +74,8 @@ export type PresencePayload = {
 type TrackPayload = PresencePayload & {
   /** Normalized page path, with the deploy basePath already stripped. */
   u: string
+  /** False while the tab is hidden and not playing; the Worker stops counting it. */
+  v: boolean
 }
 
 export interface SurahActivity {
@@ -97,7 +100,10 @@ export interface ActivityEvent {
 /** Snapshot broadcast by the Durable Object. */
 interface SnapshotMessage {
   type: "snapshot"
+  /** Distinct people present; one browser counts once. */
   total: number
+  /** Raw present tabs behind `total`. */
+  tabs?: number
   visits: number
   surahs: SurahActivity[]
   activity: ActivityEvent[]
@@ -187,9 +193,23 @@ function socketUrl(path: string): string | null {
     url.pathname = `${url.pathname.replace(/\/$/, "")}/ws`
     // Don't encode the path - only append if it's not the root
     url.searchParams.set("p", path.startsWith("/") && path.length > 1 ? path.slice(1) : path)
+    url.searchParams.set("c", clientId())
     return url.toString()
   } catch {
     return null
+  }
+}
+
+/**
+ * Stable per-browser id so several tabs count as one person. Reuses the id the
+ * bookmarks API already keeps; falls back to "" (each tab counts once) when
+ * storage is unavailable.
+ */
+function clientId(): string {
+  try {
+    return getClientId()
+  } catch {
+    return ""
   }
 }
 
@@ -224,6 +244,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     n: null,
     p: false,
     r: null,
+    v: true,
   })
   const lastSent = useRef(0)
   const trackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -234,7 +255,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     lastSent.current = Date.now()
     const payload = DETAIL
       ? pending.current
-      : { u: pending.current.u, z: pending.current.z }
+      : { u: pending.current.u, z: pending.current.z, v: pending.current.v }
     socket.send(JSON.stringify({ t: "track", ...payload }))
   }, [])
 
@@ -285,6 +306,9 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
 
       socket.onopen = () => {
         attempt = 0
+        // A tab can open in the background (middle-click, restore session);
+        // publish its real visibility on every (re)connect.
+        pending.current = { ...pending.current, v: !document.hidden }
         flush()
         stopHeartbeat()
         heartbeat = setInterval(() => {
@@ -339,6 +363,9 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     }
 
     const onVisibility = () => {
+      // Publish hidden/visible either way: the Worker drops a hidden tab from
+      // the count (unless it is playing audio) and adds it back on return.
+      report({ v: !document.hidden })
       if (document.hidden) return
       const state = socket?.readyState
       if (state === undefined || state === WebSocket.CLOSED) {

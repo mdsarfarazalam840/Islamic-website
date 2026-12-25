@@ -11,6 +11,15 @@
  */
 
 import { DurableObject } from "cloudflare:workers"
+import {
+  aggregatePresence,
+  type Attachment,
+  type Mode,
+  type PageRow,
+  type SurahRow,
+} from "./aggregate"
+
+export type { Attachment, Mode, PageRow, SurahRow }
 
 export interface Env {
   PRESENCE: DurableObjectNamespace<PresenceHub>
@@ -36,31 +45,6 @@ const MAX_MESSAGE_CHARS = 512
 const VISIT_THROTTLE_MS = 60_000
 const VISITS_KEY = "visits"
 
-type Mode = "reader" | "stats"
-
-interface Attachment {
-  /** Random per connection, used as the activity-feed key. */
-  id: string
-  mode: Mode
-  /** Normalized page path this tab is on. */
-  path: string
-  /** Coarse site section ("quran", "hadith", …). */
-  section: string
-  surah: number | null
-  name: string | null
-  playing: boolean
-  reciter: string | null
-  /** Last ping/track, epoch ms. */
-  ts: number
-}
-
-export interface SurahRow {
-  surah: number
-  name: string
-  readers: number
-  listeners: number
-}
-
 export interface ActivityEvent {
   id: string
   surah: number | null
@@ -70,15 +54,11 @@ export interface ActivityEvent {
   section: string
 }
 
-export interface PageRow {
-  path: string
-  readers: number
-  /** Surah name when this path is a surah page, otherwise null. */
-  name: string | null
-}
-
 export interface StatsSnapshot {
+  /** Distinct people present (one browser counts once, however many tabs). */
   total: number
+  /** Raw present tabs behind `total`; never below it. */
+  tabs: number
   pages: PageRow[]
   surahs: SurahRow[]
   visits: number
@@ -99,6 +79,11 @@ function cleanSection(input: unknown): string {
   return typeof input === "string" && /^[a-z0-9-]{1,40}$/.test(input)
     ? input
     : "home"
+}
+
+/** Random browser id from the client; anything weird degrades to "no id". */
+export function cleanClient(input: unknown): string {
+  return typeof input === "string" && /^[\w-]{8,64}$/.test(input) ? input : ""
 }
 
 function cleanText(input: unknown, max: number): string | null {
@@ -219,6 +204,7 @@ export class PresenceHub extends DurableObject<Env> {
 
     const attachment: Attachment = {
       id: crypto.randomUUID(),
+      client: cleanClient(url.searchParams.get("c")),
       mode,
       path: cleanPath(url.searchParams.get("p")),
       section: "home",
@@ -226,6 +212,7 @@ export class PresenceHub extends DurableObject<Env> {
       name: null,
       playing: false,
       reciter: null,
+      visible: true,
       ts: Date.now(),
     }
     server.serializeAttachment(attachment)
@@ -276,6 +263,7 @@ export class PresenceHub extends DurableObject<Env> {
 
     if ("p" in data) attachment.playing = data.p === true
     attachment.reciter = attachment.playing ? cleanText(data.r, 60) : null
+    if (typeof data.v === "boolean") attachment.visible = data.v
 
     ws.serializeAttachment(attachment)
     this.scheduleBroadcast()
@@ -329,9 +317,10 @@ export class PresenceHub extends DurableObject<Env> {
 
   /** Aggregate for the /stats endpoint and the /live dashboard. */
   snapshot(): StatsSnapshot {
-    const { total, pages, surahs } = this.collect()
+    const { total, tabs, pages, surahs } = this.collect()
     return {
       total,
+      tabs,
       pages: [...pages.entries()]
         .map(([path, row]) => ({ path, readers: row.readers, name: row.name }))
         .sort((a, b) => b.readers - a.readers || a.path.localeCompare(b.path)),
@@ -358,39 +347,12 @@ export class PresenceHub extends DurableObject<Env> {
     return this.visits
   }
 
-  private collect(): {
-    total: number
-    pages: Map<string, { readers: number; name: string | null }>
-    surahs: Map<number, SurahRow>
-  } {
-    const pages = new Map<string, { readers: number; name: string | null }>()
-    const surahs = new Map<number, SurahRow>()
-    let total = 0
-
-    for (const ws of this.ctx.getWebSockets()) {
-      const attachment = ws.deserializeAttachment() as Attachment | null
-      if (!attachment || attachment.mode !== "reader") continue
-
-      total += 1
-      const page = pages.get(attachment.path) ?? { readers: 0, name: null }
-      page.readers += 1
-      if (!page.name && attachment.name) page.name = attachment.name
-      pages.set(attachment.path, page)
-
-      if (attachment.surah !== null) {
-        const row = surahs.get(attachment.surah) ?? {
-          surah: attachment.surah,
-          name: attachment.name ?? `Surah ${attachment.surah}`,
-          readers: 0,
-          listeners: 0,
-        }
-        row.readers += 1
-        if (attachment.playing) row.listeners += 1
-        surahs.set(attachment.surah, row)
-      }
-    }
-
-    return { total, pages, surahs }
+  private collect(): ReturnType<typeof aggregatePresence> {
+    return aggregatePresence(
+      this.ctx
+        .getWebSockets()
+        .map((ws) => ws.deserializeAttachment() as Attachment | null),
+    )
   }
 
   private rememberArrival(attachment: Attachment): void {
@@ -428,10 +390,11 @@ export class PresenceHub extends DurableObject<Env> {
     const sockets = this.ctx.getWebSockets()
     if (sockets.length === 0) return
 
-    const { total, pages, surahs } = this.collect()
+    const { total, tabs, pages, surahs } = this.collect()
     const base = {
       type: "snapshot" as const,
       total,
+      tabs,
       surahs: [...surahs.values()].sort(
         (a, b) => b.readers - a.readers || a.surah - b.surah,
       ),

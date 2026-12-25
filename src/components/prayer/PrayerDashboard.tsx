@@ -28,6 +28,8 @@ import {
   type PrayerSettings,
 } from "@/lib/prayer"
 import { usePrayerNotifications } from "@/hooks/usePrayerNotifications"
+import { HijriCard } from "./HijriCard"
+import { QiblaCompass } from "./QiblaCompass"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -278,6 +280,17 @@ export function PrayerDashboard() {
                 </div>
               )
             })}
+          </div>
+        </section>
+
+        <section id="qibla" className="mt-12 scroll-mt-24" aria-labelledby="qibla-heading">
+          <div className="mb-5">
+            <h2 id="qibla-heading" className="font-display text-2xl font-semibold text-foreground">Hijri date &amp; Qibla</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Today in the Islamic calendar, the next key dates, and the direction to the Kaaba from your location.</p>
+          </div>
+          <div className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+            <HijriCard />
+            <QiblaCompass latitude={settings.latitude} longitude={settings.longitude} />
           </div>
         </section>
 

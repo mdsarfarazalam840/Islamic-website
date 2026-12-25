@@ -10,13 +10,17 @@ import { TranslationTabs } from "./TranslationTabs"
 import { JuzNavigator } from "./JuzNavigator"
 import type { JuzBoundary } from "./JuzNavigator"
 import { AyahJump } from "./AyahJump"
+import { HifzReview } from "./HifzReview"
 import { getAllSurahs } from "@/lib/quran/surahs"
 import { dataLang, displayText } from "@/lib/lang"
+import { useSurahWords } from "@/hooks/useSurahWords"
 import { cn } from "@/lib/utils"
 import { useFontSize, getFontSizeClass } from "@/hooks/useFontSize"
 import { saveReadingProgress } from "@/hooks/useReadingProgress"
+import { recordReadingToday } from "@/hooks/useStreak"
 import { recordKhatmahAyah } from "@/lib/khatmah"
 import { SaveQuranSpotButton } from "@/components/shared/SaveSpotButton"
+import { StreakCard } from "@/components/shared/StreakCard"
 import { useAudioPlayer } from "./AudioPlayerContext"
 
 interface QuranReaderProps {
@@ -27,6 +31,8 @@ interface QuranReaderProps {
 export function QuranReader({ surah, ayahs }: QuranReaderProps) {
   const [translationLang, setTranslationLang] = useState<DisplayLang>("en")
   const [showTranslation, setShowTranslation] = useState(true)
+  const [wordByWord, setWordByWord] = useState(false)
+  const words = useSurahWords(wordByWord ? surah.number : null)
   const [currentJuz, setCurrentJuz] = useState<number>(ayahs[0]?.juz ?? 1)
   // Element to scroll to once it has rendered. Switching juz and scrolling can't
   // happen in one pass — the target isn't in the DOM until the new juz renders.
@@ -168,6 +174,7 @@ export function QuranReader({ surah, ayahs }: QuranReaderProps) {
             ayahId: ayah.number,
           })
           recordKhatmahAyah(ayah.number)
+          recordReadingToday()
         }
       },
       { rootMargin: "-100px 0px -55% 0px", threshold: 0 },
@@ -225,6 +232,12 @@ export function QuranReader({ surah, ayahs }: QuranReaderProps) {
       {/* Left Panel — Navigation & Surah Info */}
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start lg:order-1 order-1">
         <SaveQuranSpotButton surahNumber={surah.number} surahName={surah.name} />
+
+        {/* Above the static info blocks: adding a verse must show an immediate
+            result, not one that appears below the fold. */}
+        <HifzReview />
+
+        <StreakCard />
 
         <div className="rounded-xl border border-gold-dim/15 bg-card/50 p-4">
           <div className="flex items-center gap-2 mb-3">
@@ -320,6 +333,8 @@ export function QuranReader({ surah, ayahs }: QuranReaderProps) {
                 surah={surah}
                 translationLang={translationLang}
                 showTranslation={showTranslation}
+                wordByWord={wordByWord}
+                words={words?.[ayah.ayahNumber]}
                 index={i}
               />
             ))}
@@ -349,6 +364,32 @@ export function QuranReader({ surah, ayahs }: QuranReaderProps) {
             </button>
           </div>
           <TranslationTabs active={translationLang} onChange={setTranslationLang} />
+          <button
+            onClick={() => setWordByWord(!wordByWord)}
+            aria-pressed={wordByWord}
+            className={cn(
+              "mt-3 flex w-full items-center justify-between gap-1.5 rounded-lg px-2.5 py-2 text-[10px] font-medium uppercase tracking-wider transition-all",
+              wordByWord
+                ? "bg-gold-dim/15 text-gold-light border border-gold-dim/20"
+                : "bg-space-mid/30 text-muted-foreground hover:text-gold-light border border-transparent",
+            )}
+          >
+            Word by word
+            <span
+              className={cn(
+                "relative h-4 w-7 rounded-full transition-colors",
+                wordByWord ? "bg-gold-dim/70" : "bg-muted",
+              )}
+              aria-hidden
+            >
+              <span
+                className={cn(
+                  "absolute top-0.5 size-3 rounded-full bg-background transition-transform",
+                  wordByWord ? "translate-x-3.5" : "translate-x-0.5",
+                )}
+              />
+            </span>
+          </button>
         </div>
 
         {/* Quick stats for current view */}

@@ -1,32 +1,61 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Play, Pause } from "lucide-react"
-import type { Ayah, Surah, DisplayLang } from "@/types"
+import { Play, Pause, Sparkles } from "lucide-react"
+import type { Ayah, Surah, DisplayLang, WordEntry } from "@/types"
 import { AyahActions } from "./AyahActions"
 import { TafsirPanel } from "./TafsirPanel"
+import { WordByWord } from "./WordByWord"
 import { useAudioPlayer } from "./AudioPlayerContext"
 import { cn } from "@/lib/utils"
 import { dataLang, displayText } from "@/lib/lang"
 import { useFontSize, getFontSizeClass } from "@/hooks/useFontSize"
+import { useHifz } from "@/hooks/useHifz"
 
 interface AyahDisplayProps {
   ayah: Ayah
   surah: Surah
   translationLang: DisplayLang
   showTranslation: boolean
+  /** Show tappable words with per-word meanings instead of the plain verse. */
+  wordByWord?: boolean
+  /** Per-word data for this ayah, when loaded. */
+  words?: WordEntry[]
   index: number
 }
 
-export function AyahDisplay({ ayah, surah, translationLang, showTranslation, index }: AyahDisplayProps) {
+export function AyahDisplay({
+  ayah,
+  surah,
+  translationLang,
+  showTranslation,
+  wordByWord = false,
+  words,
+  index,
+}: AyahDisplayProps) {
   const isFirstAyah = ayah.ayahNumber === 1 && index === 0
   const { level } = useFontSize()
   const { playingAyahId, isPlaying, playAyah, canPlayAyah } = useAudioPlayer()
+  const { cards, add, remove } = useHifz()
+  const card = cards[ayah.number]
   const isActive = playingAyahId === ayah.number
   const isThisPlaying = isActive && isPlaying
   // Hinglish reads the Hindi translation and transliterates it; every other
   // language passes through displayText unchanged.
   const translation = displayText(ayah.translations[dataLang(translationLang)], translationLang)
+
+  const toggleMemorize = () => {
+    if (card) {
+      remove(ayah.number)
+      return
+    }
+    add(ayah.number, {
+      surah: ayah.surahNumber,
+      ayahNumber: ayah.ayahNumber,
+      arabic: ayah.arabic,
+      translation: translation,
+    })
+  }
 
   return (
     <motion.div
@@ -70,29 +99,52 @@ export function AyahDisplay({ ayah, surah, translationLang, showTranslation, ind
             >
               {isThisPlaying ? <Pause className="size-3.5" /> : <Play className="size-3.5 translate-x-px" />}
             </button>
+            <button
+              onClick={toggleMemorize}
+              className={cn(
+                "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-all duration-200",
+                card
+                  ? "border-emerald/40 bg-emerald/15 text-emerald"
+                  : "border-border/20 text-muted-foreground hover:border-emerald/30 hover:bg-emerald/10 hover:text-emerald",
+              )}
+              aria-label={card ? "Remove from Hifz review" : "Add to Hifz review"}
+              aria-pressed={!!card}
+              title={card ? `In Hifz review · next ${card.interval}d interval` : "Memorize this ayah"}
+            >
+              <Sparkles className="size-3.5" />
+            </button>
           </div>
           <AyahActions ayah={ayah} surah={surah} />
         </div>
 
-        <div className="mt-3 text-right">
-          <p
-            className={cn(
-              "font-arabic text-foreground leading-[2.2]",
-              getFontSizeClass(level, "quranArabic"),
-            )}
-            dir="rtl"
-          >
-            {isFirstAyah && (
-              <span className="gold-drop-cap font-display font-black">
-                {ayah.arabic.charAt(0)}
+        {wordByWord && words && words.length > 0 ? (
+          <WordByWord
+            words={words}
+            translationLang={translationLang}
+            ayahNumber={ayah.ayahNumber}
+            className="mt-3"
+          />
+        ) : (
+          <div className="mt-3 text-right">
+            <p
+              className={cn(
+                "font-arabic text-foreground leading-[2.2]",
+                getFontSizeClass(level, "quranArabic"),
+              )}
+              dir="rtl"
+            >
+              {isFirstAyah && (
+                <span className="gold-drop-cap font-display font-black">
+                  {ayah.arabic.charAt(0)}
+                </span>
+              )}
+              <span className={isFirstAyah ? "" : ""}>
+                {isFirstAyah ? ayah.arabic.slice(1) : ayah.arabic}
               </span>
-            )}
-            <span className={isFirstAyah ? "" : ""}>
-              {isFirstAyah ? ayah.arabic.slice(1) : ayah.arabic}
-            </span>
-            <span className="text-gold-dim/60 text-lg mr-2">﴿{ayah.ayahNumber}﴾</span>
-          </p>
-        </div>
+              <span className="text-gold-dim/60 text-lg mr-2">﴿{ayah.ayahNumber}﴾</span>
+            </p>
+          </div>
+        )}
 
         {showTranslation && (
           <div className="mt-4 border-t border-gold-dim/10 pt-4">
