@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { BookOpen, MessageSquareText, Video, Search, ArrowRight, Library, BookMarked, CircleDot, Heart, Puzzle } from "lucide-react"
+import { BookOpen, MessageSquareText, Video, Search, ArrowRight, Library, BookMarked, CircleDot, Heart, Puzzle, Sparkles } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { DynamicHero } from "@/components/three/DynamicHero"
 import { getAllSurahs } from "@/lib/quran/surahs"
@@ -59,6 +59,14 @@ const quickLinks = [
     href: "/puzzle",
     gradient: "from-gold-dim/20 to-gold-dim/5",
     stats: "New ayah every day",
+  },
+  {
+    title: "99 Names of Allah",
+    description: "Asma ul Husna with Arabic, transliteration and meanings in English, Hindi and Urdu",
+    icon: Sparkles,
+    href: "/names",
+    gradient: "from-gold-dim/20 to-gold-dim/5",
+    stats: "99 Names · Trilingual",
   },
   {
     title: "Duas & Adhkar",

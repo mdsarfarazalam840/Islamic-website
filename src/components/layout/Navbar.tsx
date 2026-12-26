@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState, useEffect, useCallback } from "react"
-import { Menu, X, Search, BookOpen, Video, MessageSquareText, Home, Library, Bookmark, CircleDot, Clock3, Heart, Flag, Puzzle } from "lucide-react"
+import { Menu, X, Search, BookOpen, Video, MessageSquareText, Home, Library, Bookmark, CircleDot, Clock3, Heart, Flag, Puzzle, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
 import { cn } from "@/lib/utils"
@@ -19,6 +19,7 @@ const navLinks = [
   { href: "/puzzle", label: "Puzzle", icon: Puzzle },
   { href: "/prayer", label: "Prayer", icon: Clock3 },
   { href: "/duas", label: "Duas", icon: Heart },
+  { href: "/names", label: "Names", icon: Sparkles },
   { href: "/saved", label: "Saved", icon: Bookmark },
   { href: "/search", label: "Search", icon: Search },
 ]
@@ -102,7 +103,10 @@ export function Navbar() {
                   key={href}
                   href={href}
                   className={cn(
-                    "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium relative",
+                    // 12 links have to fit the row at the xl breakpoint (1280px)
+                    // alongside the logo and theme button, so the padding and
+                    // icon gap are a little tighter than the other buttons.
+                    "flex items-center gap-1.5 px-2 py-2 rounded-lg text-sm font-medium relative",
                     "transition-colors duration-200",
                     isActive
                       ? "text-gold-light bg-gold-dim/10"

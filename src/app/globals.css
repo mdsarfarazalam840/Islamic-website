@@ -236,4 +236,91 @@
     height: 1px;
     background: linear-gradient(to right, transparent, oklch(0.65 0.08 85 / 0.3), transparent);
   }
+
+  /* Scroll-driven 3D tilt on the 99 Names grid (adapted from Componentry's
+     Scroll Tilted Grid, MIT). The --tile-* variables are written on the <li>
+     by scrollTilt.ts; the inner wrapper consumes them. */
+  .name-tile {
+    perspective: 1000px;
+    --tile-transform: translate3d(0, 0, 0);
+    --tile-blur: 0px;
+    --tile-brightness: 1;
+    --tile-saturation: 1;
+  }
+
+  .name-tilt {
+    transform: var(--tile-transform);
+    filter: blur(var(--tile-blur)) brightness(var(--tile-brightness))
+      saturate(var(--tile-saturation));
+    transform-style: preserve-3d;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .name-tilt {
+      transform: none;
+      filter: none;
+    }
+  }
+
+  /* Pointer-tilt name card — the tilt itself is written to the element's
+     transform by Name3DCard.tsx; this only styles the glow and the depth
+     layers inside it. */
+  .name-card-3d {
+    position: relative;
+    transform-style: preserve-3d;
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 300ms ease,
+      background-color 300ms ease,
+      box-shadow 300ms ease;
+    --glare-x: 50%;
+    --glare-y: 50%;
+  }
+
+  .name-card-3d::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      240px circle at var(--glare-x) var(--glare-y),
+      oklch(0.85 0.1 85 / 0.22),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 300ms ease;
+    pointer-events: none;
+  }
+
+  .name-card-3d:hover::before {
+    opacity: 1;
+  }
+
+  .name-card-3d:hover {
+    box-shadow: 0 12px 40px -12px oklch(0.78 0.09 85 / 0.25);
+  }
+
+  /* Layers float above the card face while it tilts. */
+  .name-card-3d .name-layer-number {
+    transform: translateZ(18px);
+  }
+
+  .name-card-3d .name-layer-arabic {
+    transform: translateZ(30px);
+  }
+
+  .name-card-3d .name-layer-text {
+    transform: translateZ(14px);
+  }
+
+  .name-card-3d .name-layer-action {
+    transform: translateZ(22px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .name-card-3d,
+    .name-card-3d::before {
+      transition: none;
+    }
+  }
 }

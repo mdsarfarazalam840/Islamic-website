@@ -15,6 +15,7 @@ const footerLinks = [
     title: "Resources",
     links: [
       { label: "Search", href: "/search" },
+      { label: "99 Names of Allah", href: "/names" },
       { label: "Tasbih", href: "/tasbih" },
       { label: "Ayah Puzzle", href: "/puzzle" },
       { label: "Live readers", href: "/live" },
