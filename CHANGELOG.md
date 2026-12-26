@@ -1,3 +1,13 @@
+## [1.0.0] - 2026-12-26
+
+### Features
+- feat: added names which is asma ul husna 99 names for allah with 3D interface and UI design with section as Names in the UI (896c5f7)
+- feat: added Hifz section as well (2579bc1)
+
+### Bug Fixes
+- fix: fixed 4 bugs for  PWA icons 404 on the Pages subpath, Bonus latent bug found while verifying, 86 MB dead file, Sitemap (37c1fd9)
+
+
 ## [0.6.1] - 2026-11-25
 
 ### Bug Fixes
