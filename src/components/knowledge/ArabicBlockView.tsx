@@ -45,6 +45,7 @@ export function ArabicBlockView({ block, lang }: ArabicBlockViewProps) {
           arabicSize,
         )}
         dir="rtl"
+        lang="ar"
       >
         {block.text}
       </p>

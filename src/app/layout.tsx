@@ -24,12 +24,32 @@ const notoNaskhArabic = Noto_Naskh_Arabic({
   subsets: ["arabic"],
 })
 
+// Next emits metadata icon hrefs verbatim (no basePath prefix), so under the
+// GitHub Pages project site these must be prefixed by hand — otherwise every
+// icon 404s.
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.trim() ?? ""
+
+const icon = (file: string) => `${basePath}/images/icons/${file}`
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: "Noor — Quran & Hadith",
   description:
     "Read the Holy Quran with translations in English, Hindi, and Urdu. Explore authentic Hadith collections and Islamic video library.",
-  icons: { icon: "/images/icons/favicon.svg" },
+  icons: {
+    icon: [
+      { url: icon("favicon.svg"), type: "image/svg+xml" },
+      { url: icon("favicon-32.png"), sizes: "32x32", type: "image/png" },
+      { url: icon("icon-192.png"), sizes: "192x192", type: "image/png" },
+      { url: icon("icon-512.png"), sizes: "512x512", type: "image/png" },
+    ],
+    // iOS ignores SVG and manifest icons when adding to the home screen; it
+    // wants a 180x180 PNG at this name.
+    apple: [{ url: icon("apple-touch-icon.png"), sizes: "180x180", type: "image/png" }],
+  },
+  // Every route canonicalises to itself, so the Pages mirror and any
+  // query-string variants collapse onto one URL per page.
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     siteName: siteConfig.name,
@@ -76,7 +96,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <head>
-        <link rel="manifest" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + '/manifest.json'} />
+        <link rel="manifest" href={basePath + "/manifest.json"} />
         <meta name="theme-color" content="#0a1628" media="(prefers-color-scheme: dark)" />
         <meta name="theme-color" content="#f0ede5" media="(prefers-color-scheme: light)" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

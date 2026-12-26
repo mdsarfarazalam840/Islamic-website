@@ -42,6 +42,10 @@ apps/mobile/android/app/noor-release-key.jks
 apps/mobile/android/app/signing.properties
 apps/mobile/android/signing.properties
 
+# 85 MB build-time aggregation written by npm run fetch:hadith. Never shipped:
+# no client code reads it (see scripts/fetch-hadith-data.ts).
+public/data/hadith/hadith-all.json
+
 # raw hadeethenc.com responses cached by npm run fetch:hadith-hindi (~5k files;
 # lets re-runs and match-threshold tuning skip the ~20 min network pass)
 /.cache/

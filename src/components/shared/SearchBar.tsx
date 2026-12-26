@@ -160,7 +160,7 @@ export function SearchBar({ placeholder = "Search the Quran...", className }: Se
             >
               <span className="text-xs text-muted-foreground">{r.surahName} · {r.ayah.ayahNumber}</span>
               <span className="text-sm line-clamp-1">{r.ayah.translations.en}</span>
-              <span className="text-xs text-muted-foreground font-arabic line-clamp-1" dir="rtl">{r.ayah.arabic}</span>
+              <span className="text-xs text-muted-foreground font-arabic line-clamp-1" dir="rtl" lang="ar">{r.ayah.arabic}</span>
             </li>
           ))}
           <li

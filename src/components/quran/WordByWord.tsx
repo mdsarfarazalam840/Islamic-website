@@ -34,7 +34,7 @@ export function WordByWord({ words, translationLang, ayahNumber, className }: Wo
 
   return (
     <div className={cn("relative", className)}>
-      <p className="flex flex-wrap justify-end gap-x-1.5 gap-y-2 font-arabic text-foreground leading-[2.2]" dir="rtl">
+      <p className="flex flex-wrap justify-end gap-x-1.5 gap-y-2 font-arabic text-foreground leading-[2.2]" dir="rtl" lang="ar">
         {words.map((word, i) => (
           <button
             key={i}
@@ -72,7 +72,7 @@ export function WordByWord({ words, translationLang, ayahNumber, className }: Wo
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="font-arabic text-xl text-gold-light" dir="rtl">
+                    <span className="font-arabic text-xl text-gold-light" dir="rtl" lang="ar">
                       {active.a}
                     </span>
                     {active.t && (

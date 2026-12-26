@@ -4,6 +4,7 @@ import { motion } from "framer-motion"
 import { Play, Eye, Clock, Check } from "lucide-react"
 import type { Video } from "@/types"
 import { formatViewCount, formatPublishedAt } from "@/lib/youtube/api"
+import { assetPath } from "@/lib/utils"
 import { useVideoProgress, getVideoProgress } from "@/hooks/useVideoProgress"
 
 interface VideoCardProps {
@@ -41,7 +42,7 @@ export function VideoCard({ video, onPlay, index = 0 }: VideoCardProps) {
           className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
           loading="lazy"
           onError={(e) => {
-            (e.target as HTMLImageElement).src = "/images/icons/favicon.svg"
+            (e.target as HTMLImageElement).src = assetPath("/images/icons/favicon.svg")
           }}
         />
         <div className="absolute inset-0 flex items-center justify-center bg-space-deep/0 transition-all duration-500 group-hover:bg-space-deep/50">

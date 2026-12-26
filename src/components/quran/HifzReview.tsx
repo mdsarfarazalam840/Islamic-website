@@ -133,6 +133,7 @@ export function HifzReview({ className }: { className?: string }) {
                     !isRevealed && "select-none blur-md",
                   )}
                   dir="rtl"
+                  lang="ar"
                 >
                   {card.arabic ?? "Verse text not stored for this card"}
                 </p>

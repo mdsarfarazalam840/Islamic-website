@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next"
 import { getAllSurahs } from "@/lib/quran/surahs"
 import { scholars } from "@/config/scholars"
-import { getCollection } from "@/lib/hadith/translations"
+import { getCollections } from "@/lib/hadith/translations"
 import { getAllArticleMeta } from "@/lib/knowledge/articles"
 import { KNOWLEDGE_CATEGORY_IDS } from "@/lib/knowledge/categories"
 import { siteConfig } from "@/config/site"
@@ -21,6 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/duas`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/khatmah`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/puzzle`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
+    { url: `${baseUrl}/tasbih`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
+    { url: `${baseUrl}/live`, lastModified: new Date(), changeFrequency: "daily", priority: 0.5 },
     { url: `${baseUrl}/search`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
   ]
@@ -33,27 +35,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }))
 
+  // Every collection's landing page and every book page — all seven
+  // collections are prerendered by the same dynamic route, so all of them
+  // belong in the sitemap.
   const hadithRoutes: MetadataRoute.Sitemap = []
 
-  const bukhariMeta = getCollection("bukhari")
-  if (bukhariMeta) {
-    const bookIds = Object.keys(bukhariMeta.books).map(Number)
-    for (const bookId of bookIds) {
-      hadithRoutes.push({
-        url: `${baseUrl}/hadith/bukhari/${bookId}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
-      })
-    }
-  }
+  for (const collection of getCollections()) {
+    hadithRoutes.push({
+      url: `${baseUrl}/hadith/${collection.id}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })
 
-  const muslimMeta = getCollection("muslim")
-  if (muslimMeta) {
-    const bookIds = Object.keys(muslimMeta.books).map(Number)
-    for (const bookId of bookIds) {
+    for (const bookId of Object.keys(collection.books)) {
       hadithRoutes.push({
-        url: `${baseUrl}/hadith/muslim/${bookId}`,
+        url: `${baseUrl}/hadith/${collection.id}/${bookId}`,
         lastModified: new Date(),
         changeFrequency: "monthly" as const,
         priority: 0.6,
