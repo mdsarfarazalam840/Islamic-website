@@ -33,6 +33,7 @@ export function VerseBlockView({ block, lang }: VerseBlockViewProps) {
           arabicSize,
         )}
         dir="rtl"
+        lang="ar"
       >
         {block.arabic}
         <span className="text-gold-dim/60 text-lg mr-2">﴿{block.ayah}﴾</span>

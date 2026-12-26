@@ -136,7 +136,7 @@ export function HadithCard({ hadith, index = 0 }: HadithCardProps) {
       )}
 
       {hadith.arabic && (
-        <p className={cn("leading-[2.2] font-arabic text-foreground mb-3 text-right", getFontSizeClass(level, "hadithArabic"))} dir="rtl">
+        <p className={cn("leading-[2.2] font-arabic text-foreground mb-3 text-right", getFontSizeClass(level, "hadithArabic"))} dir="rtl" lang="ar">
           {hadith.arabic}
         </p>
       )}
@@ -154,7 +154,7 @@ export function HadithCard({ hadith, index = 0 }: HadithCardProps) {
       </p>
 
       {hadith.urdu && (
-        <p className={cn("leading-relaxed text-foreground/80 mt-3 pt-3 border-t border-border/10 font-arabic", getFontSizeClass(level, "translation"))} dir="rtl">
+        <p className={cn("leading-relaxed text-foreground/80 mt-3 pt-3 border-t border-border/10 font-arabic", getFontSizeClass(level, "translation"))} dir="rtl" lang="ur">
           {hadith.urdu}
         </p>
       )}

@@ -73,6 +73,7 @@ export function HadithBlockView({ block, lang }: HadithBlockViewProps) {
         <p
           className={cn("font-arabic text-foreground leading-[2.2] text-right mb-3", arabicSize)}
           dir="rtl"
+          lang="ar"
         >
           {block.arabic}
         </p>
@@ -82,6 +83,7 @@ export function HadithBlockView({ block, lang }: HadithBlockViewProps) {
         <p
           className={cn("font-arabic leading-relaxed text-foreground/90", bodySize)}
           dir="rtl"
+          lang="ur"
         >
           {block.urdu}
         </p>

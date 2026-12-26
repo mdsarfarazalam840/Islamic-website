@@ -18,6 +18,7 @@ const filters: { value: FilterType; label: string }[] = [
   { value: "hadith", label: "Hadith" },
   { value: "article", label: "Learn" },
   { value: "dua", label: "Duas" },
+  { value: "name", label: "Names" },
 ]
 
 /**

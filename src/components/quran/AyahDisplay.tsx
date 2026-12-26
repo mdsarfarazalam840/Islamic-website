@@ -132,6 +132,7 @@ export function AyahDisplay({
                 getFontSizeClass(level, "quranArabic"),
               )}
               dir="rtl"
+              lang="ar"
             >
               {isFirstAyah && (
                 <span className="gold-drop-cap font-display font-black">
@@ -148,7 +149,13 @@ export function AyahDisplay({
 
         {showTranslation && (
           <div className="mt-4 border-t border-gold-dim/10 pt-4">
-            <p className={cn("leading-relaxed text-muted-foreground", getFontSizeClass(level, "translation"))}>
+            <p
+              className={cn("leading-relaxed text-muted-foreground", getFontSizeClass(level, "translation"))}
+              // The translation follows the chosen language, so tell assistive
+              // tech which one it is (Urdu also reads right-to-left).
+              lang={translationLang === "ur" ? "ur" : translationLang === "en" ? "en" : "hi"}
+              dir={translationLang === "ur" ? "rtl" : undefined}
+            >
               {translation || "Translation not available"}
             </p>
           </div>

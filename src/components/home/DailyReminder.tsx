@@ -67,7 +67,7 @@ export function DailyReminder({ pools, serverDay }: Props) {
           {label}
         </span>
       </div>
-      <p className="font-arabic text-xl text-foreground leading-[2.2] text-right mb-4" dir="rtl">
+      <p className="font-arabic text-xl text-foreground leading-[2.2] text-right mb-4" dir="rtl" lang="ar">
         {item.arabic}
       </p>
       {item.narrator && (

@@ -297,7 +297,7 @@ export function QuranReader({ surah, ayahs }: QuranReaderProps) {
       <div ref={versesRef} className="space-y-6 lg:order-2 order-2">
         {/* Surah header */}
         <div className="text-center py-8 border-b border-gold-dim/10">
-          <h2 className={cn("font-arabic text-gold-light leading-[2.2]", getFontSizeClass(level, "quranArabic"))} dir="rtl">
+          <h2 className={cn("font-arabic text-gold-light leading-[2.2]", getFontSizeClass(level, "quranArabic"))} dir="rtl" lang="ar">
             {surah.nameArabic}
           </h2>
           <p className="text-lg font-display text-foreground mt-2 font-semibold">
@@ -311,7 +311,7 @@ export function QuranReader({ surah, ayahs }: QuranReaderProps) {
         {/* Basmala */}
         {surah.number !== 1 && surah.number !== 9 && (
           <div className="text-center py-6">
-            <p className={cn("font-arabic text-gold-dim/70 leading-[2.2]", getFontSizeClass(level, "quranArabic"))} dir="rtl">
+            <p className={cn("font-arabic text-gold-dim/70 leading-[2.2]", getFontSizeClass(level, "quranArabic"))} dir="rtl" lang="ar">
               بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
             </p>
             <hr className="gold-divider mt-4" />

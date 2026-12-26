@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 import { Play, ListVideo } from "lucide-react"
 import type { Playlist } from "@/types"
+import { assetPath } from "@/lib/utils"
 
 interface PlaylistCardProps {
   playlist: Playlist
@@ -36,7 +37,7 @@ export function PlaylistCard({ playlist, onPlay, index = 0 }: PlaylistCardProps)
             className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
             loading="lazy"
             onError={(e) => {
-              (e.target as HTMLImageElement).src = "/images/icons/favicon.svg"
+              (e.target as HTMLImageElement).src = assetPath("/images/icons/favicon.svg")
             }}
           />
         ) : (

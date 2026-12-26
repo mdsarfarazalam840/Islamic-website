@@ -302,7 +302,9 @@ async function main() {
     }
   }
 
-  // Build combined hadith file + search index for all collections (used by client-side search)
+  // Build a combined hadith file for all collections. It is a *build-time*
+  // aggregation only — no client code reads it, and it is ~85 MB — so it is
+  // written outside public/ and never shipped to browsers or the app bundles.
   const allHadithsCombined: (MergedHadith & { collection: string })[] = []
   for (const collection of COLLECTIONS) {
     const combinedPath = path.join(OUTPUT_DIR, collection.id, `${collection.id}-all.json`)
@@ -313,11 +315,10 @@ async function main() {
   }
 
   if (allHadithsCombined.length > 0) {
-    fs.writeFileSync(
-      path.join(OUTPUT_DIR, "hadith-all.json"),
-      JSON.stringify(allHadithsCombined),
-    )
-    console.log(`  ✓ Saved hadith-all.json (${allHadithsCombined.length} hadiths from all collections)`)
+    const combinedOut = path.resolve(".cache/hadith-all.json")
+    fs.mkdirSync(path.dirname(combinedOut), { recursive: true })
+    fs.writeFileSync(combinedOut, JSON.stringify(allHadithsCombined))
+    console.log(`  ✓ Saved .cache/hadith-all.json (${allHadithsCombined.length} hadiths from all collections)`)
   }
 
   console.log("\n✓ Hadith data fetch complete!\n")

@@ -83,7 +83,7 @@ export function HijriCard({ className }: { className?: string }) {
           <p className="font-display text-2xl font-semibold text-gold-light" data-hijri-date>
             {hijri ? `${hijri.day} ${HIJRI_MONTHS[hijri.month - 1]} ${hijri.year}` : "—"}
           </p>
-          <p className="mt-1 font-arabic text-lg text-gold-dim/80" dir="rtl">
+          <p className="mt-1 font-arabic text-lg text-gold-dim/80" dir="rtl" lang="ar">
             {hijri ? `${hijri.day} ${HIJRI_MONTHS_ARABIC[hijri.month - 1]} ${hijri.year} هـ` : ""}
           </p>
         </div>
